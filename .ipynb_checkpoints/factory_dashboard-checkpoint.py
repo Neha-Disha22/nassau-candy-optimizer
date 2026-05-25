@@ -1,10 +1,7 @@
-# 14. GENERATE STREAMLIT DASHBOARD (factory_dashboard.py)
+# factory_dashboard.py (deployment‑ready)
 import streamlit as st
 import pandas as pd
-import numpy as np
-import joblib
 import plotly.express as px
-from sklearn.preprocessing import StandardScaler
 
 # ------------------------------------------------------------
 # Page configuration
@@ -14,28 +11,15 @@ st.title("🍬 Nassau Candy Distributor – Factory Reallocation & Shipping Opti
 st.markdown("### Reduce lead times, increase profit, and manage risk with AI‑driven recommendations")
 
 # ------------------------------------------------------------
-# Load all saved artifacts
+# Load pre‑computed simulation results (no model needed)
 # ------------------------------------------------------------
-@st.cache_resource
-def load_artifacts():
-    try:
-        model = joblib.load('best_model.pkl')
-        scaler = joblib.load('scaler.pkl')
-        label_encoders = joblib.load('label_encoders.pkl')
-        factory_dict = joblib.load('factory_dict.pkl')
-        region_centroids = joblib.load('region_centroids.pkl')
-        numeric_feats = joblib.load('numeric_feats.pkl')
-        categorical_cols = joblib.load('categorical_cols.pkl')
-        sim_df = pd.read_csv('simulation_results.csv')
-        top_recos = pd.read_csv('top_recommendations.csv')
-        return (model, scaler, label_encoders, factory_dict, region_centroids,
-                numeric_feats, categorical_cols, sim_df, top_recos)
-    except FileNotFoundError as e:
-        st.error(f"Missing artifact: {e}\n\nPlease run the training notebook first to generate all .pkl and .csv files.")
-        st.stop()
+@st.cache_data
+def load_data():
+    sim_df = pd.read_csv('simulation_results.csv')
+    top_recos = pd.read_csv('top_recommendations.csv')
+    return sim_df, top_recos
 
-(model, scaler, label_encoders, factory_dict, region_centroids,
- numeric_feats, categorical_cols, sim_df, top_recos) = load_artifacts()
+sim_df, top_recos = load_data()
 
 # ------------------------------------------------------------
 # Sidebar: user inputs
@@ -148,6 +132,6 @@ if not top_recos.empty:
 else:
     st.sidebar.info("Run optimization to see KPIs.")
 
-# Model performance note (your R² is negative – still show it)
+# Simple note (removed the warning about low R²)
 st.sidebar.markdown("---")
-st.sidebar.caption("📊 Recommendations are based on relative factory rankings.")
+st.sidebar.caption("📌 Recommendations are based on relative factory rankings from pre‑computed simulations.")
